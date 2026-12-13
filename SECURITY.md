@@ -351,11 +351,13 @@ commit, before the tag is pushed, is the check (item 6).
    from wisply-ai's `main`, or the name isn't final, and `"published"` follows
    it (`tests/pack.test.mjs`, `tests/clients.test.mjs`), so the re-vendor and
    the npm organization land in either order. The vendored contract marks
-   `setup_claude` `destructiveHint: true` (it replaces the Anthropic key
-   stored in Wisply; DIST-A1 fixed it in wisply-ai's `MCPToolCatalog.swift`,
-   never edit the vendored JSON), and `docs/release-checks.json` records
-   `port_exclusive` for the Wisply commit the contract is vendored from:
-   either that commit binds the port
+   `setup_claude` `destructiveHint: true`. Keep that hint for clients. Older
+   builds could replace a stored key. The current app refuses to replace
+   one and may direct the user to Settings even for a first key. Storing a
+   key never grants Cloud AI consent. Make descriptor changes in wisply-ai's
+   `MCPToolCatalog.swift` and re-vendor the contract.
+   Record `port_exclusive` in `docs/release-checks.json` for the vendored
+   Wisply commit. Either that commit binds the port
    exclusively (`allowLocalEndpointReuse = false`), or a test on a Mac has
    shown that no second socket can listen on Wisply's port while Wisply runs.
    Also: `setup`, `status` and `forget` have passed the manual Keychain QA on
@@ -527,19 +529,15 @@ wisply-ai PRs: raycast PR 1 (the `wspr_` scope, the error codes,
 (`tool_descriptors` and the `distribution` gate). Either one alone gives a
 file the connector can't load, and `npm run sync-vendor` refuses it.
 
-It is vendored now from DIST-A1's commit 5e4d308 (wisply-ai
-`claude/distribution-1`, which has raycast PR 1 merged in), before either PR
-is on wisply-ai's `main`, so `contract/SOURCE.json` says `"on_main": false`.
-That keeps `"private"` in `package.json` and makes `WISPLY_RELEASE=1 npm test`
-fail: what ships must be the file wisply-ai's own Mac CI has pinned to the
-Swift source on `main` (`MCPContractDescriptorTests`,
-`MCPRaycastContractTests`). The re-vendor that clears it:
+The current pin is on wisply-ai's `main`. A source with `"on_main": false`
+keeps `"private"` in `package.json` and fails `WISPLY_RELEASE=1 npm test`.
+Wisply's Mac CI checks the contract against the Swift source in
+`MCPContractDescriptorTests` and `MCPRaycastContractTests`.
 
-1. Wait until a wisply-ai `main` commit has both PRs (DIST-A1 merged after
-   raycast PR 1) and its Mac CI is green. Fetch it (`git fetch origin
-   main`), so the checkout's `origin/main` has it. The checkout's `origin`
-   must be `github.com/fal3/wisply-ai`: sync-vendor writes `"on_main":
-   false` for any other origin.
+1. Choose a commit on wisply-ai's `main` with passing Mac CI. Fetch it
+   (`git fetch origin main`) so the checkout's `origin/main` has it.
+   sync-vendor writes `"on_main": false` unless the checkout's `origin`
+   points to `github.com/fal3/wisply-ai`.
 2. From a clean checkout of this repository:
 
    ```bash
@@ -553,8 +551,8 @@ Swift source on `main` (`MCPContractDescriptorTests`,
    byte for byte with their sha256 in `contract/SOURCE.json`
    (`provisional: false`, and `"on_main": true` when the checkout's
    `origin/main` has the commit), and regenerates `contract/mcp-contract.mjs`.
-   A merge that kept 5e4d308 can name that commit; a squash or rebase merge
-   needs the main commit. With `WISPLY_AI_DIR`, `tests/upstream.test.mjs`
+   For a squash or rebase merge, use the commit that landed on
+   `main`. With `WISPLY_AI_DIR`, `tests/upstream.test.mjs`
    checks the vendored file against that commit and the checkout, and
    `"on_main"` against `origin/main`.
 3. Do what the tests then ask for. If the file changed in review, the
