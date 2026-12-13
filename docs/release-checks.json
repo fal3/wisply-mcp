@@ -2,8 +2,8 @@
   "schema": "wisply-mcp-release-checks-v1",
   "port_exclusive": {
     "verified": true,
-    "wisply_commit": "92f8939ed3208a69deaa112aa3aa74a67933d3a4",
-    "how": "2026-10-27: MCPServer.swift at the vendored app commit sets allowLocalEndpointReuse = false and binds IPv4 loopback. On macOS 27.0.1, signed TestFlight Wisply 1.11.0 build202610221510 refused second listeners both with and without SO_REUSEADDR/SO_REUSEPORT (EADDRINUSE). See docs/validation/live-mac-20261027.md."
+    "wisply_commit": "560ca9afce406a9a94ccbecfafd357c36130c7b1",
+    "how": "Source checked on 2026-12-13. At this commit MCPServer.swift lines 284–292 set allowLocalEndpointReuse = false and acceptLocalOnly = true, bind to IPv4 loopback and pass those parameters to NWListener. The separate live Mac test in docs/validation/live-mac-20261027.md covers an earlier build (1.11.0 build202610221510)."
   },
   "registry_namespace": {
     "name": "ai.wisply/local",

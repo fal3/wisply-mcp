@@ -29,6 +29,10 @@ registry entries and skill built from this repository.
   `setup_claude` marked destructive and the distribution gate that leaves it
   out of default installs (DIST-A1). `get_live_transcript` takes
   `tail_words`, and `/wisply:live` asks for the last 400 words.
+- The optional `setup_claude` descriptor explains when Wisply refuses a
+  first key (`claude_key_add_in_settings`) or protects a stored key
+  (`claude_key_already_stored`). Add or replace keys in Wisply Settings.
+  Only the user can grant Cloud AI consent inside Wisply.
 - Plain tool errors for every failure (token not set or malformed, Wisply not
   answering, identity check failed, Wisply too old, Wisply unable to read its
   tokens from the Keychain, tool outside the scope, another platform), none of

@@ -22,7 +22,7 @@
 //   package.json.
 //
 // The contract's own release requirement sits here too: setup_claude, which
-// replaces the Anthropic key stored in Wisply's Keychain, must be marked
+// can store an Anthropic key in Wisply's Keychain, must be marked
 // destructive before a store or directory reads the descriptors.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -89,7 +89,7 @@ function releaseCheckProblems({ checks, source, pkg, contract: data, mcpName, pa
   }
   const claude = data?.tool_descriptors?.find((descriptor) => descriptor.name === CLAUDE_SETUP_TOOL);
   if (claude?.annotations?.destructiveHint !== true) {
-    problems.push(`contract: ${CLAUDE_SETUP_TOOL} must have destructiveHint: true (it replaces the stored Anthropic key): ` +
+    problems.push(`contract: ${CLAUDE_SETUP_TOOL} must have destructiveHint: true (it can store an Anthropic key): ` +
       'fix MCPToolCatalog.swift in wisply-ai and re-vendor; never edit the vendored JSON');
   }
   return problems;

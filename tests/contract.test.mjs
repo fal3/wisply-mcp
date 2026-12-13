@@ -60,7 +60,7 @@ test('every tool has a descriptor that is a closed JSON Schema object', () => {
     assert.equal(annotations.title, title);
     assert.equal(annotations.readOnlyHint, !SIDE_EFFECTS.has(name), name);
     assert.equal(annotations.idempotentHint, annotations.readOnlyHint, name);
-    // Only setup_claude is destructive: its api_key replaces the Anthropic key stored in Wisply (DIST-A1).
+    // Keep the conservative hint for setup_claude. It can store a first key, and older apps may replace one.
     assert.equal(annotations.destructiveHint, name === CLAUDE_SETUP_TOOL, name);
     assert.equal(annotations.openWorldHint, false);
   }
@@ -82,6 +82,17 @@ test('the contract\'s distribution gate hides what the connector hides', () => {
       assert.ok(!toolsFor(contract, scope, { readOnly: true }).includes(excluded), `${scope} --read-only offers ${excluded}`);
     }
   }
+});
+
+test('opt-in Claude setup explains both key refusals and keeps consent with the user', () => {
+  const { description, inputSchema } = descriptorFor(CLAUDE_SETUP_TOOL);
+  for (const code of ['claude_key_already_stored', 'claude_key_add_in_settings']) {
+    assert.ok(contract.error_codes.includes(code), code);
+    assert.ok(description.includes(code), code);
+  }
+  assert.match(inputSchema.properties.api_key.description, /never changes a stored key/i);
+  assert.match(description, /consent can only be granted by the user inside Wisply/i);
+  assert.match(description, /don't ask for it in chat/i);
 });
 
 test('error codes and legacy prefixes', () => {
