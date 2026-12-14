@@ -131,7 +131,22 @@ test('tools/list lists what the token scope reaches, in contract order, from the
     const response = await bridge({ ...options, loopback: stub }).handle(request('tools/list', {}));
     assert.deepEqual(names(response), expected, JSON.stringify(options));
     for (const tool of response.result.tools) {
-      assert.deepEqual(tool, contract.tool_descriptors.find((descriptor) => descriptor.name === tool.name));
+      const expectedTool = structuredClone(contract.tool_descriptors.find((descriptor) => descriptor.name === tool.name));
+      if (tool.name === 'setup_claude') {
+        for (const text of [tool.description, tool.inputSchema.properties.api_key.description]) {
+          assert.match(text, /before 1\.11\.4 may replace a stored key/);
+          assert.match(text, /1\.11\.4 and later refuse replacement/);
+          assert.match(text, /Wisply Settings/);
+          assert.doesNotMatch(text, /never changes a stored key/i);
+        }
+        assert.match(tool.description, /claude_key_already_stored/);
+        assert.match(tool.description, /claude_key_add_in_settings/);
+        assert.match(tool.description, /never ask for a key in chat/i);
+        assert.equal(tool.annotations.destructiveHint, true);
+        expectedTool.description = tool.description;
+        expectedTool.inputSchema.properties.api_key.description = tool.inputSchema.properties.api_key.description;
+      }
+      assert.deepEqual(tool, expectedTool);
     }
   }
 });

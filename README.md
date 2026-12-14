@@ -417,6 +417,10 @@ allows, and Wisply enforces the same rule.
   happens until you confirm it in Wisply.
 - `setup_claude` is hidden unless you start the connector with
   `--allow-claude-setup`, because it can store an Anthropic API key in Wisply.
+  Mac versions before 1.11.4 may replace a stored key. Versions 1.11.4 and
+  later refuse replacement. Manage the key in Wisply Settings and leave it out
+  of chat. The connector includes this warning in both tool and parameter
+  descriptions because it lists tools before it contacts the app.
 - Without a token, the connector still lists the four read-only tools (so
   clients and catalogs can show them) and answers each call with the setup
   steps.
