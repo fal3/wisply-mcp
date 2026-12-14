@@ -7,8 +7,8 @@
   },
   "registry_namespace": {
     "name": "ai.wisply/local",
-    "verified": false,
-    "how": null
+    "verified": true,
+    "how": "http: On 2026-12-14 https://wisply.ai/.well-known/mcp-registry-auth returned 200 directly. The official MCP Registry verified an Ed25519 signature and granted publish permission for ai.wisply/*. See docs/validation/registry-http-20261214.md."
   },
   "npm_scope": {
     "name": "@wisply",

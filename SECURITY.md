@@ -362,7 +362,8 @@ commit, before the tag is pushed, is the check (item 6).
    shown that no second socket can listen on Wisply's port while Wisply runs.
    Also: `setup`, `status` and `forget` have passed the manual Keychain QA on
    a Mac (below), and each app in the install list has started
-   `npx -y --prefix / ...` on a Mac.
+   `npx -y --prefix / ...` on a Mac. The [December launcher checks](docs/validation/launchers-20261214.md)
+   distinguish host connections from command-only tests.
 
    Manual Keychain QA, from a checkout (`node bin/wisply-mcp.mjs ...`):
    - `setup` with the connector token: one item, and
@@ -393,17 +394,17 @@ commit, before the tag is pushed, is the check (item 6).
    `"mcpName"` (`MCP_NAME` in `lib/constants.mjs`, now `ai.wisply/local`) goes
    into the published package and can't change for that version, and the
    registry accepts an `ai.wisply/*` name only from someone who proved control
-   of wisply.ai: `mcp-publisher login dns --domain wisply.ai --private-key ...`
-   with a `v=MCPv1; k=ed25519; p=<public key>` TXT record on the apex, or
-   `mcp-publisher login http` with the same line at
-   `https://wisply.ai/.well-known/mcp-registry-auth`. Alex does this (it needs
-   the domain and a private key, so no agent can), then records
-   `registry_namespace` in `docs/release-checks.json` (`"how": "dns: ..."`).
-   If the domain can't be verified, switch `MCP_NAME` and `"mcpName"` to
-   `io.github.fal3/wisply-mcp` (verified with `mcp-publisher login github` as
-   `fal3`, or as an owner if `fal3` is an organization) before the first
-   publish, together with the `name` of `server.json`
-   (`tests/manifests.test.mjs` and `tests/registry.test.mjs` tie them).
+   of wisply.ai. The [HTTP ownership check](docs/validation/registry-http-20261214.md)
+   passed on December 14, 2026. The owner should repeat it before publishing
+   and after any key or domain change. Serve only the public record at
+   `https://wisply.ai/.well-known/mcp-registry-auth` with a direct HTTPS
+   response. Keep the signing key in the owner's credential store and
+   session credentials in memory. Never include them in command arguments,
+   repository files, release artifacts or logs. If the public record or
+   permission no longer matches, stop, investigate and refresh
+   `registry_namespace` in `docs/release-checks.json` before proceeding.
+   Keep the registry name consistent across the package and `server.json`
+   (`tests/manifests.test.mjs` and `tests/registry.test.mjs`).
 5. **The first publish** is by hand, by the organization owner, with
    two-factor authentication, from a fresh clone of the release tag (never
    a working checkout: the version it publishes has no provenance and no
