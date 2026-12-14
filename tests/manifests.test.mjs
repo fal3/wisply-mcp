@@ -310,7 +310,7 @@ test('ci.yml: the mcpb job installs only the pinned MCPB tool from its lockfile,
 
 test('tools/mcpb pins the MCPB packer and its whole dependency tree, and the build never runs npx', () => {
   const tool = readJson(`${PACKER_DIR}/package.json`);
-  assert.deepEqual(Object.keys(tool), ['name', 'version', 'private', 'description', 'license', 'dependencies']);
+  assert.deepEqual(Object.keys(tool), ['name', 'version', 'private', 'description', 'license', 'dependencies', 'overrides']);
   assert.equal(tool.private, true);
   assert.deepEqual(tool.dependencies, { [MCPB_NAME]: MCPB_VERSION }, 'an exact version, no range');
   assert.equal(Object.hasOwn(tool, 'scripts'), false);
@@ -318,6 +318,14 @@ test('tools/mcpb pins the MCPB packer and its whole dependency tree, and the bui
   assert.equal(lock.lockfileVersion, 3);
   assert.deepEqual(lock.packages[''].dependencies, tool.dependencies);
   assert.equal(lock.packages[`node_modules/${MCPB_NAME}`].version, MCPB_VERSION);
+  const scope = `${MCPB_NAME}@${MCPB_VERSION}`;
+  const pins = tool.overrides[scope];
+  assert.deepEqual(tool.overrides, {
+    [scope]: { zod: '4.6.7', 'external-editor@3.1.0': { tmp: '0.2.7' } },
+  }, 'review and retire the overrides when updating the packer');
+  assert.equal(lock.packages['node_modules/external-editor'].version, '3.1.0');
+  assert.equal(lock.packages['node_modules/zod'].version, pins.zod);
+  assert.equal(lock.packages['node_modules/tmp'].version, pins['external-editor@3.1.0'].tmp);
   const installed = Object.entries(lock.packages).filter(([path]) => path !== '');
   assert.ok(installed.length > 1);
   for (const [path, entry] of installed) {
