@@ -2,13 +2,10 @@
 // maintainer records them in docs/release-checks.json (not shipped), and
 // `WISPLY_RELEASE=1 npm test` refuses to pass until they are recorded:
 //
-// - port_exclusive: the token's safety assumes Wisply alone listens on its
-//   port while it runs, and MCPServer.swift sets allowLocalEndpointReuse =
-//   true, which may let a second same-user socket bind 127.0.0.1:51771 next
-//   to Wisply (SECURITY.md, "The identity check"). Recorded for the Wisply
-//   commit the contract is vendored from, so a re-vendor asks again: either
-//   that commit binds exclusively, or a test on a Mac showed a second bind
-//   fails while Wisply runs.
+// - port_exclusive: the identity check assumes Wisply alone listens on its
+//   port while it runs (SECURITY.md, "The identity check"). Record evidence
+//   for each vendored Wisply commit from its listener settings or a Mac
+//   test showing a second bind fails while Wisply runs.
 // - registry_namespace: package.json "mcpName" (MCP_NAME) is a name the
 //   official MCP Registry accepts only after its namespace is verified (DNS
 //   or HTTP for ai.wisply/*, GitHub for io.github.<owner>/*), and a
