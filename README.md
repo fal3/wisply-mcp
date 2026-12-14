@@ -384,6 +384,16 @@ The package is `@wisply/mcp@0.1.0`; the standard entry is
 | Amp, Factory, Grok CLI | `amp mcp add wisply -- npx -y --prefix / @wisply/mcp@0.1.0`, `droid mcp add wisply "npx -y --prefix / @wisply/mcp@0.1.0"`, `grok mcp add wisply -- npx -y --prefix / @wisply/mcp@0.1.0` | — |
 | Any other MCP client | — | The standard entry, as a stdio server named `wisply` |
 
+**OpenCode 2.** If the file already uses [`mcp.servers`](https://opencode.ai/docs/mcp-servers/),
+merge just the `wisply` entry below into that object. Keep the other servers
+and register Wisply once. The row above also works with OpenCode 1.
+
+`{"$schema":"https://opencode.ai/config.json","mcp":{"servers":{"wisply":{"type":"local","command":["npx","-y","--prefix","/","@wisply/mcp@0.1.0"]}}}}`
+
+After installation, check `opencode mcp list` for a connection. A fresh
+server can take a moment to appear. See the [Mac launcher checks](docs/validation/launchers-20261214.md)
+for the tested versions and remaining clients.
+
 ### Skills
 
 One "work with my Wisply memos" skill, [`skills/wisply-memos/SKILL.md`](skills/wisply-memos/SKILL.md)

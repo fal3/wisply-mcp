@@ -381,6 +381,8 @@ test('README snippets run the exact version; the 0.x range appears only in the o
   }
 });
 
+const readmeSnippets = [...readme.matchAll(/`(\{"[^`]*\})`/g)].map((match) => match[1]);
+
 test('README covers every client the guide lists, and its JSON snippets parse', () => {
   const firstCells = readme.split('\n').filter((line) => line.startsWith('| ') && !line.startsWith('| App '))
     .map((line) => line.split(' | ')[0].slice(2).trim());
@@ -389,9 +391,8 @@ test('README covers every client the guide lists, and its JSON snippets parse', 
     'Factory', 'Grok CLI']) {
     assert.ok(firstCells.some((cell) => cell.split(/, | \/ /).some((name) => name.startsWith(client))), client);
   }
-  const snippets = [...readme.matchAll(/`(\{"[^`]*\})`/g)].map((match) => match[1]);
-  assert.ok(snippets.length >= 10);
-  for (const snippet of snippets) {
+  assert.ok(readmeSnippets.length >= 10);
+  for (const snippet of readmeSnippets) {
     const parsed = JSON.parse(snippet);
     const text = JSON.stringify(parsed);
     assert.ok(text.includes(PACKAGE_SPEC) || snippet === JSON.stringify(STANDARD_ENTRY), snippet);
@@ -399,6 +400,16 @@ test('README covers every client the guide lists, and its JSON snippets parse', 
   }
   // The Gemini command keeps -y after --, or Gemini reads it as its own flag.
   assert.ok(readme.includes(`gemini mcp add --scope user wisply npx -- ${NPX_FLAGS.join(' ')} ${PACKAGE_SPEC}`));
+});
+
+test('OpenCode v1 and v2 examples start the same pinned local connector', () => {
+  const documents = readmeSnippets.map((snippet) => JSON.parse(snippet))
+    .filter((config) => config.$schema === 'https://opencode.ai/config.json');
+  const command = [STANDARD_ENTRY.command, ...STANDARD_ENTRY.args];
+  assert.deepEqual(documents.map((config) => config.mcp), [
+    { wisply: { type: 'local', command, enabled: true } },
+    { servers: { wisply: { type: 'local', command } } },
+  ]);
 });
 
 test('README names the plugin, extension and bundle installs from this repository', () => {
