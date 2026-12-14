@@ -323,6 +323,24 @@ test('mcpb: without default: "" the placeholder stays literal, and the connector
   assert.equal(resolution.placeholderIgnored, true);
 });
 
+test('mcpb: the pinned validator preserves the manifest and rejects malformed settings', needsLib, async () => {
+  const { MANIFEST_SCHEMAS } = await import(pathToFileURL(LIB).href);
+  const schema = MANIFEST_SCHEMAS[manifest.manifest_version];
+  assert.deepEqual(schema.parse(manifest), manifest);
+
+  for (const change of [
+    (value) => { delete value.server.entry_point; },
+    (value) => { value.server.mcp_config.command = []; },
+    (value) => { value.tools[0].name = 12; },
+    (value) => { value.user_config.wisply_mcp_token.sensitive = 'false'; },
+    (value) => { value.unexpected = true; },
+  ]) {
+    const invalid = structuredClone(manifest);
+    change(invalid);
+    assert.equal(schema.safeParse(invalid).success, false, change.toString());
+  }
+});
+
 test('mcpb: the library validates mcpb/manifest.json (schema and icon)', needsLib, async () => {
   const { validateManifest } = await import(pathToFileURL(LIB).href);
   const lines = [];

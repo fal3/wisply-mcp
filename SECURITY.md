@@ -521,6 +521,20 @@ commit, before the tag is pushed, is the check (item 6).
    change if it reports anything. Version updates stay off: the packer's
    version moves only on purpose.
 
+   The private build directory pins two transitive dependencies outside
+   MCPB 2.1.2's original ranges. Only that packer uses
+   [Zod 4.6.7](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5), and only
+   its external-editor 3.1.0 chain overrides
+   [tmp to 0.2.7](https://github.com/advisories/GHSA-ph9p-34f9-6g65).
+   The lockfile selects [node-forge 1.4.5](https://github.com/advisories/GHSA-w73w-hhm4-q25p)
+   within the existing range. These packages stay outside the shipped bundle.
+   When changing the packer, review the overrides and remove each one as
+   soon as the upstream ranges permit. After the clean install, run
+   `node --test tests/manifests.test.mjs tests/mcpb-config.test.mjs` with
+   the real library. Check the manifest, invalid inputs and the unpacked
+   files. The build uses the packer for validation and packaging. These
+   checks do not cover its interactive setup or signing tools.
+
 ## Re-vendoring the contract (maintainers)
 
 `contract/mcp-contract.json` is wisply-ai's `Docs/mcp-contract.json`, byte
