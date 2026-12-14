@@ -427,6 +427,15 @@ allows, and Wisply enforces the same rule.
 - The list is fixed when your app starts the connector. After you switch to a
   token with more tools, restart the connector in your app.
 
+### Cancel a recording request
+
+If your AI app sends an MCP cancellation while a call is queued or while the
+connector checks Wisply's identity, the connector drops the call. Once Wisply
+has received a recording request, canceling in the AI app can't undo it. Check
+Wisply on the Mac if you cancel or lose the response. Cancel a pending start
+there, or stop an active recording there if needed. Check the state before
+asking the AI app to try again.
+
 ## Options
 
 | Flag | Variable | Meaning |
