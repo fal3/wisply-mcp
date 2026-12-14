@@ -213,6 +213,14 @@ test('until the npm name is Wisply\'s, the README tells readers not to run its n
   if (PACKAGE_NAME_FINAL) return;
   const readme = readFileSync(join(ROOT, 'README.md'), 'utf8');
   assert.match(readme.split('\n## ')[0].replace(/\n> ?/g, ' '), /don't run the `npx` commands below before the first release/i);
+  const visible = readme.replace(/<!--[\s\S]*?-->/g, '');
+  // The one-click targets are decoded separately in manifests.test.mjs.
+  // Keep their buttons out of rendered Markdown while the name is provisional.
+  for (const [, target] of readme.matchAll(/\[<img [^>]+>\]\((https:\/\/[^)]+)\)/g)) {
+    assert.ok(!visible.includes(target), 'premature install link');
+  }
+  assert.ok(visible.indexOf('node bin/wisply-mcp.mjs status --read-only') >= 0);
+  assert.ok(visible.indexOf('node bin/wisply-mcp.mjs status --read-only') < visible.indexOf(NPX_COMMAND));
 });
 
 test('docs/design-differences.md re-derives the design\'s one-click links from STANDARD_ENTRY', () => {
