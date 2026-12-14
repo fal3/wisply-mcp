@@ -44,17 +44,17 @@ The check has two limits. First, there is a gap between the check and the
 call (a listener could change in between, for example if Wisply quits and
 another program takes the port). Second, it relies on Wisply holding its port
 alone while it runs: the proof binds the token, the port and the nonce, not
-the TCP connection, and the check and the call use separate connections. A
-program that could listen on `127.0.0.1:<port>` next to Wisply could pass the
-check on to Wisply and then receive the token with the call. Wisply's
-listener sets `allowLocalEndpointReuse = true` (`MCPServer.swift`), so
-whether a second same-user socket can bind that port is still to be checked
-on a Mac; if it can, Wisply has to bind the port exclusively before this
-connector is released. The release check enforces this: `WISPLY_RELEASE=1 npm
-test` fails until `docs/release-checks.json` records, for the Wisply commit
-the contract is vendored from, how exclusivity was shown (see "Release
-controls"). The default token is read-only, which limits what either gap
-could expose.
+the TCP connection, and the check and the call use separate connections. The
+default token is read-only, which limits what either gap could expose.
+
+In the Wisply commit pinned by [the contract](contract/SOURCE.json),
+`MCPServer.swift` sets `allowLocalEndpointReuse = false` and
+`acceptLocalOnly = true` and binds the listener to IPv4 loopback.
+The [October Mac check](docs/validation/live-mac-20261027.md) verified that
+a second listener was refused on an earlier TestFlight build. For each new
+Wisply pin, record the source or Mac evidence in
+[the release checks](docs/release-checks.json). `WISPLY_RELEASE=1 npm test`
+rejects a missing record or one for another commit (see "Release controls").
 
 **Network.** The connector talks only to `127.0.0.1`, with its own HTTP agent
 (proxy variables are ignored), never follows redirects, and caps every answer

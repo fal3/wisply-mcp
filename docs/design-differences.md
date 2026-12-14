@@ -123,21 +123,23 @@ spec text. Not shipped in the npm package.
   `sync-vendor` refuses, is compared key by key (scope by scope, descriptor
   by descriptor); one the connector can load asks for the re-vendor.
 - **Release checks the design doesn't list.** `WISPLY_RELEASE=1 npm test`
-  also fails until `docs/release-checks.json` records (1) `port_exclusive`
-  for the Wisply commit the contract is vendored from (Wisply sets
-  `allowLocalEndpointReuse = true`, so the identity check's assumption that
-  Wisply holds its port alone must be shown on a Mac, or the app must bind
-  exclusively), (2) `registry_namespace`, the MCP Registry verification
-  of `MCP_NAME` (`ai.wisply/local` needs DNS or HTTP proof on wisply.ai;
-  the fallback is `io.github.fal3/wisply-mcp`), and (3) `npm_scope`, that
-  the npm organization `@wisply` (or, for the fallback name, `wisply-mcp`)
-  is Wisply's with two-factor authentication required for every member
-  (Grok packet G-NPM), with `PACKAGE_NAME_FINAL` true and `"private"`
-  gone from `package.json`; and while the vendored
-  contract marks `setup_claude` `destructiveHint: false` (it replaces the
-  Anthropic key stored in Wisply; the fix belongs in wisply-ai's
-  `MCPToolCatalog.swift`, and `stop_recording` may deserve the same).
-  `MCP_NAME` in `lib/constants.mjs` is a placeholder like `PACKAGE_NAME`.
+  checks three records in [release-checks.json](release-checks.json).
+  - `port_exclusive` must match the Wisply commit in `contract/SOURCE.json`.
+    At that commit, `MCPServer.swift` sets `allowLocalEndpointReuse = false`
+    on the IPv4 loopback listener. The [live Mac check](validation/live-mac-20261027.md)
+    covers an earlier beta. Check the source or repeat the Mac test each
+    time the commit changes.
+  - `registry_namespace` records MCP Registry verification of `MCP_NAME`.
+    `ai.wisply/local` needs DNS or HTTP proof on wisply.ai. The fallback is
+    `io.github.fal3/wisply-mcp`.
+  - `npm_scope` records ownership of the npm organization `@wisply` (or
+    `wisply-mcp` for the fallback name) with two-factor authentication
+    required for every member. The release also needs `PACKAGE_NAME_FINAL`
+    set to true and the `private` field removed from `package.json`.
+
+  The vendored contract marks `setup_claude` with `destructiveHint: true`.
+  The release check requires this hint because the tool can store a key.
+  The current app refuses to replace an existing key.
 
 ## setup, status and forget (DIST-M2)
 

@@ -3,7 +3,7 @@
   "port_exclusive": {
     "verified": true,
     "wisply_commit": "560ca9afce406a9a94ccbecfafd357c36130c7b1",
-    "how": "Source checked on 2026-12-13. At this commit MCPServer.swift lines 284–292 set allowLocalEndpointReuse = false and acceptLocalOnly = true, bind to IPv4 loopback and pass those parameters to NWListener. The separate live Mac test in docs/validation/live-mac-20261027.md covers an earlier build (1.11.0 build202610221510)."
+    "how": "Source checked on 2026-12-13. At this commit MCPServer.swift lines 284–294 set allowLocalEndpointReuse = false and acceptLocalOnly = true, bind to IPv4 loopback and pass those parameters to NWListener. The separate live Mac test in docs/validation/live-mac-20261027.md covers an earlier build (1.11.0 build202610221510)."
   },
   "registry_namespace": {
     "name": "ai.wisply/local",
