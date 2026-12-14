@@ -16,6 +16,9 @@ registry entries and skill built from this repository.
 - A stdio MCP server (`wisply-mcp`) that bridges any MCP client to the Wisply
   app on this Mac at `127.0.0.1:51771` (`--port` / `WISPLY_MCP_PORT` for
   another port).
+- Cancellation while a call is queued or waiting for identity verification.
+  The connector drops late replies and asks you to check Wisply when it can't
+  confirm a recording change. It never retries the change on its own.
 - An identity check before every use of the token: Wisply proves, with an
   HMAC over a fresh nonce bound to the port, that it holds the same token, for
   the token's own scope (`wsp_`, `wspc_` and `wspr_`).
